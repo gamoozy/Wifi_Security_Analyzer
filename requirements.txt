@@ -1,0 +1,31 @@
+# WiFi Security Analyzer - Python Dependencies
+# ============================================================
+# Install all dependencies with: pip install -r requirements.txt
+# ============================================================
+
+# Core Packet Manipulation and Network Scanning
+scapy>=2.5.0              # Packet crafting and network scanning
+pyshark>=0.6              # Wireshark wrapper for advanced analysis
+
+# Network Management and Utilities
+netifaces>=0.11.0         # Network interface information
+
+# Data Visualization and Reporting
+matplotlib>=3.5.0         # Chart and graph generation
+numpy>=1.21.0             # Numerical computing support
+
+# PDF Report Generation
+reportlab>=3.6.0          # PDF document creation
+Pillow>=9.0.0             # Image processing for reports
+
+# Terminal UI and Rich Output
+rich>=12.0.0              # Beautiful terminal formatting
+colorama>=0.4.4           # Cross-platform colored terminal text
+
+# Web and API (Future Enhancement)
+fastapi>=0.100.0          # Modern web framework
+uvicorn>=0.23.0           # ASGI server
+
+# Data Storage and Processing
+python-dotenv>=1.0.0      # Environment variable management
+pyyaml>=6.0               # YAML configuration support

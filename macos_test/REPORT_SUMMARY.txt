@@ -1,0 +1,40 @@
+======================================================================
+WiFi Security Analysis - Report Summary
+======================================================================
+
+Report Generated: December 08, 2025 at 23:22:10
+Tool Version: WiFi Security Analyzer v2.0 Enhanced
+Report ID: 20251208_232210
+
+----------------------------------------------------------------------
+EXECUTIVE SUMMARY
+----------------------------------------------------------------------
+
+Total Networks Discovered: 87
+High-Risk Networks: 4 (4.6%)
+Medium-Risk Networks: 0 (0.0%)
+Low-Risk Networks: 4 (4.6%)
+
+Average Signal Strength: -69.1 dBm
+Unique Channels in Use: 18
+Most Congested Channel: 1
+Hidden Networks: 10
+
+Security Score: 4/87 (5/100)
+Secure Networks (WPA2/WPA3): 4
+Insecure Networks (Open/WEP): 9
+
+----------------------------------------------------------------------
+GENERATED REPORTS
+----------------------------------------------------------------------
+
+• wifi_security_report.html - Comprehensive HTML report
+• risk_distribution.png - Risk analysis pie chart
+• security_types.png - Security protocol distribution
+• channel_distribution.png - Channel congestion analysis
+• signal_strength.png - Signal quality visualization
+• scan_timeline.png - Network discovery timeline
+
+======================================================================
+End of Summary
+======================================================================

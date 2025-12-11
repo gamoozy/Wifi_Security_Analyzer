@@ -1,0 +1,916 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WiFi Security Analysis Report</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1a237e 0%, #0d47a1 50%, #01579b 100%);
+            color: white;
+            padding: 50px 40px;
+            text-align: center;
+            border-bottom: 5px solid #ffc107;
+        }
+        
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 15px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.4);
+            letter-spacing: 1px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+            margin: 8px 0;
+        }
+        
+        .header .subtitle {
+            font-size: 1em;
+            opacity: 0.85;
+            font-style: italic;
+            margin-top: 15px;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+        }
+        
+        .section-title {
+            font-size: 2em;
+            color: #0d47a1;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 4px solid #0d47a1;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .subsection-title {
+            font-size: 1.4em;
+            color: #1976d2;
+            margin: 25px 0 15px 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #bbdefb;
+            font-weight: 600;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .summary-card {
+            background: linear-gradient(135deg, #1976d2 0%, #0d47a1 100%);
+            color: white;
+            padding: 30px 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+        
+        .summary-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.25);
+        }
+        
+        .summary-card h3 {
+            font-size: 3em;
+            margin-bottom: 12px;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .summary-card p {
+            font-size: 1.05em;
+            opacity: 0.95;
+            font-weight: 500;
+        }
+        
+        .risk-high {
+            background: linear-gradient(135deg, #c62828 0%, #b71c1c 100%) !important;
+        }
+        
+        .risk-medium {
+            background: linear-gradient(135deg, #f57c00 0%, #e65100 100%) !important;
+        }
+        
+        .risk-low {
+            background: linear-gradient(135deg, #388e3c 0%, #2e7d32 100%) !important;
+        }
+        
+        .info-card {
+            background: linear-gradient(135deg, #0288d1 0%, #0277bd 100%) !important;
+        }
+        
+        .charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin: 30px 0;
+        }
+        
+        .chart-container {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .chart-container img {
+            width: 100%;
+            height: auto;
+            border-radius: 5px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        th {
+            background: linear-gradient(135deg, #1976d2 0%, #0d47a1 100%);
+            color: white;
+            padding: 18px 15px;
+            text-align: left;
+            font-weight: 700;
+            font-size: 1.05em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 3px solid #ffc107;
+        }
+        
+        td {
+            padding: 14px 15px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 0.95em;
+        }
+        
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        tr:hover {
+            background: #e3f2fd;
+            transition: background 0.3s ease;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .badge-high { background: #ff4444; }
+        .badge-medium { background: #ffbb33; }
+        .badge-low { background: #00C851; }
+        .badge-unknown { background: #9e9e9e; }
+        
+        .vulnerability-card {
+            background: #fff9e6;
+            border-left: 6px solid #f57c00;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .vulnerability-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transform: translateX(5px);
+        }
+        
+        .vulnerability-card.high {
+            background: #ffebee;
+            border-color: #c62828;
+        }
+        
+        .vulnerability-card.medium {
+            background: #fff3e0;
+            border-color: #f57c00;
+        }
+        
+        .vulnerability-card.low {
+            background: #e8f5e9;
+            border-color: #388e3c;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            border-left: 6px solid #1976d2;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        
+        .warning-box {
+            background: #fff3e0;
+            border-left: 6px solid #f57c00;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        
+        .success-box {
+            background: #e8f5e9;
+            border-left: 6px solid #388e3c;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        
+        .footer {
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ WiFi Security Analysis Report</h1>
+            <p><strong>Comprehensive Network Security Assessment</strong></p>
+            <p>Generated: December 08, 2025 at 21:11:11</p>
+            <p class="subtitle">Professional Network Analysis · Educational Use Only</p>
+        </div>
+        
+        <div class="content">
+            <!-- Executive Summary -->
+            <div class="section">
+                <h2 class="section-title">Executive Summary</h2>
+                <div class="summary-grid">
+                    <div class="summary-card">
+                        <h3>87</h3>
+                        <p>Networks Detected</p>
+                    </div>
+                    <div class="summary-card risk-high">
+                        <h3>4</h3>
+                        <p>High-Risk Networks</p>
+                    </div>
+                    <div class="summary-card risk-medium">
+                        <h3>0</h3>
+                        <p>Medium-Risk Networks</p>
+                    </div>
+                    <div class="summary-card risk-low">
+                        <h3>4</h3>
+                        <p>Low-Risk Networks</p>
+                    </div>
+                    <div class="summary-card info-card">
+                        <h3>0</h3>
+                        <p>Connected Devices</p>
+                    </div>
+                    <div class="summary-card risk-high">
+                        <h3>0</h3>
+                        <p>Total Vulnerabilities</p>
+                    </div>
+                </div>
+                
+                <div class="info-box">
+                    <h3 style="margin-top: 0; color: #1976d2;">📊 Assessment Summary</h3>
+                    <p><strong>Risk Assessment:</strong> 4 high-risk networks detected out of 87 total networks (4.6% high-risk).</p>
+                    <p><strong>Security Posture:</strong> Security posture is acceptable but improvements possible.</p>
+                    <p><strong>Post-Authentication:</strong> Post-authentication analysis not performed.</p>
+                </div>
+            </div>
+            
+            <!-- Network Statistics -->
+            <div class="section">
+                <h2 class="section-title">📈 Network Statistics</h2>
+                
+            <div class="summary-grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+                <div class="info-box">
+                    <h4 style="color: #1976d2; margin-top: 0;">📡 Signal Analysis</h4>
+                    <p><strong>Average Signal:</strong> -69.1 dBm</p>
+                    <p><strong>Strongest Signal:</strong> -37 dBm</p>
+                    <p><strong>Weakest Signal:</strong> -93 dBm</p>
+                    <p><strong>Signal Range:</strong> 56 dB</p>
+                </div>
+                
+                <div class="info-box">
+                    <h4 style="color: #1976d2; margin-top: 0;">📻 Channel Analysis</h4>
+                    <p><strong>Unique Channels:</strong> 18</p>
+                    <p><strong>Most Congested:</strong> Channel 1</p>
+                    <p><strong>Congestion Level:</strong> 11 networks</p>
+                    <p><strong>Avg per Channel:</strong> 4.8 networks</p>
+                </div>
+                
+                <div class="info-box">
+                    <h4 style="color: #1976d2; margin-top: 0;">🔐 Security Analysis</h4>
+                    <p><strong>Secure Networks:</strong> 4 (4.6%)</p>
+                    <p><strong>Insecure Networks:</strong> 9 (10.3%)</p>
+                    <p><strong>Visibility:</strong> 77 visible, 10 hidden</p>
+                    <p><strong>Security Score:</strong> 5/100</p>
+                </div>
+            </div>
+            
+            <div class="warning-box" style="margin-top: 25px;">
+                <h4 style="margin-top: 0;">⚠️ Security Concerns</h4>
+                <p>9 insecure networks detected using outdated or no encryption. These networks pose significant security risks and should be avoided or upgraded.</p>
+                <p><strong>Recommended Action:</strong> Avoid connecting to insecure networks. Contact network administrators to implement WPA2 or WPA3 encryption.</p>
+            </div>
+        
+            </div>
+            
+            <!-- Visualizations -->
+            <div class="section">
+                <h2 class="section-title">📈 Security Analysis Visualizations</h2>
+                <div class="charts">
+                    
+                <div class="chart-container">
+                    <h3 style="margin-bottom: 15px; color: #1976d2; font-size: 1.1em;">Risk Distribution Analysis</h3>
+                    <img src="results/scan_20251208_211111/reports/risk_distribution.png" alt="Risk Distribution Analysis">
+                </div>
+            
+                    
+                <div class="chart-container">
+                    <h3 style="margin-bottom: 15px; color: #1976d2; font-size: 1.1em;">Security Protocol Distribution</h3>
+                    <img src="results/scan_20251208_211111/reports/security_types.png" alt="Security Protocol Distribution">
+                </div>
+            
+                    
+                <div class="chart-container">
+                    <h3 style="margin-bottom: 15px; color: #1976d2; font-size: 1.1em;">Channel Congestion Analysis</h3>
+                    <img src="results/scan_20251208_211111/reports/channel_distribution.png" alt="Channel Congestion Analysis">
+                </div>
+            
+                    
+                <div class="chart-container">
+                    <h3 style="margin-bottom: 15px; color: #1976d2; font-size: 1.1em;">Signal Strength Analysis</h3>
+                    <img src="results/scan_20251208_211111/reports/signal_strength.png" alt="Signal Strength Analysis">
+                </div>
+            
+                    
+                <div class="chart-container">
+                    <h3 style="margin-bottom: 15px; color: #1976d2; font-size: 1.1em;">Network Discovery Timeline</h3>
+                    <img src="results/scan_20251208_211111/reports/scan_timeline.png" alt="Network Discovery Timeline">
+                </div>
+            
+                </div>
+            </div>
+            
+            <!-- Detected Networks -->
+            <div class="section">
+                <h2 class="section-title">🌐 Detected Networks</h2>
+                <p style="color: #666; margin-bottom: 20px; font-size: 1.05em;">
+                    <strong>Total Networks Discovered:</strong> 87 | 
+                    <strong>Unique BSSIDs:</strong> 87 | 
+                    <strong>Analysis Method:</strong> Passive beacon monitoring
+                </p>
+                
+            <table>
+                <thead>
+                    <tr>
+                        <th>SSID</th>
+                        <th>BSSID</th>
+                        <th>Channel</th>
+                        <th>Signal</th>
+                        <th>Security</th>
+                        <th>Risk</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+                <tr>
+                    <td>Palestin</td>
+                    <td><code>ec:8a:4c:a3:55:20</code></td>
+                    <td>1</td>
+                    <td>-54 dBm</td>
+                    <td>Open</td>
+                    <td><span class="badge badge-high">High</span></td>
+                </tr>
+            
+                <tr>
+                    <td>Tulip_EXT</td>
+                    <td><code>70:4f:57:dc:70:33</code></td>
+                    <td>3</td>
+                    <td>-58 dBm</td>
+                    <td>Open</td>
+                    <td><span class="badge badge-high">High</span></td>
+                </tr>
+            
+                <tr>
+                    <td></td>
+                    <td><code>f8:b1:32:76:b3:de</code></td>
+                    <td>4</td>
+                    <td>-78 dBm</td>
+                    <td>WEP/Unknown-Encrypted</td>
+                    <td><span class="badge badge-high">High</span></td>
+                </tr>
+            
+                <tr>
+                    <td>Home</td>
+                    <td><code>14:91:82:74:fd:3f</code></td>
+                    <td>8</td>
+                    <td>-86 dBm</td>
+                    <td>Open</td>
+                    <td><span class="badge badge-high">High</span></td>
+                </tr>
+            
+                <tr>
+                    <td>SALLAM.</td>
+                    <td><code>d2:ca:ca:49:d1:0b</code></td>
+                    <td>6</td>
+                    <td>-58 dBm</td>
+                    <td>WPA2/RSN</td>
+                    <td><span class="badge badge-low">Low</span></td>
+                </tr>
+            
+                <tr>
+                    <td>iPad</td>
+                    <td><code>4a:b9:88:b0:74:25</code></td>
+                    <td>6</td>
+                    <td>-62 dBm</td>
+                    <td>WPA2/RSN</td>
+                    <td><span class="badge badge-low">Low</span></td>
+                </tr>
+            
+                <tr>
+                    <td></td>
+                    <td><code>f8:b1:32:78:78:83</code></td>
+                    <td>2</td>
+                    <td>-72 dBm</td>
+                    <td>WPA2/RSN</td>
+                    <td><span class="badge badge-low">Low</span></td>
+                </tr>
+            
+                <tr>
+                    <td></td>
+                    <td><code>a4:17:8b:71:3e:b3</code></td>
+                    <td>4</td>
+                    <td>-84 dBm</td>
+                    <td>WPA2/RSN</td>
+                    <td><span class="badge badge-low">Low</span></td>
+                </tr>
+            
+                <tr>
+                    <td>ZTE_A9FDAF</td>
+                    <td><code>b0:0a:d5:a9:fd:af</code></td>
+                    <td>None</td>
+                    <td>-37 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>mayman</td>
+                    <td><code>b0:0a:d5:a9:42:ef</code></td>
+                    <td>None</td>
+                    <td>-37 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>Karim's A52</td>
+                    <td><code>66:84:c4:33:11:fb</code></td>
+                    <td>11</td>
+                    <td>-40 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>Osama's phone</td>
+                    <td><code>2e:33:05:d8:6a:33</code></td>
+                    <td>11</td>
+                    <td>-40 dBm</td>
+                    <td>Open</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>Saloma's phone</td>
+                    <td><code>52:71:c1:74:59:3f</code></td>
+                    <td>1</td>
+                    <td>-42 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>mohamedChangeDetector</td>
+                    <td><code>c2:5b:0e:9f:52:88</code></td>
+                    <td>3</td>
+                    <td>-44 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>Shosha’s iPhone</td>
+                    <td><code>ce:14:bc:a2:33:ec</code></td>
+                    <td>6</td>
+                    <td>-48 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>Orange_96EB</td>
+                    <td><code>42:06:68:eb:96:26</code></td>
+                    <td>None</td>
+                    <td>-52 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>Amr's Galaxy S20 FE 5G</td>
+                    <td><code>5a:41:a8:7d:23:ee</code></td>
+                    <td>1</td>
+                    <td>-52 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>Omar Harraz</td>
+                    <td><code>76:63:85:d2:64:2b</code></td>
+                    <td>6</td>
+                    <td>-54 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>Seif Elnaggar</td>
+                    <td><code>0a:bf:2a:b7:6b:c0</code></td>
+                    <td>None</td>
+                    <td>-54 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>Caribou Coffee</td>
+                    <td><code>f0:a7:31:d2:99:f0</code></td>
+                    <td>11</td>
+                    <td>-54 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>test</td>
+                    <td><code>f6:a7:31:d2:99:f0</code></td>
+                    <td>11</td>
+                    <td>-54 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>M-Saber</td>
+                    <td><code>76:df:bf:21:b0:a1</code></td>
+                    <td>11</td>
+                    <td>-54 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>Caribou Coffee</td>
+                    <td><code>14:eb:b6:ec:e4:b5</code></td>
+                    <td>48</td>
+                    <td>-54 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>Orange_96EB_5G</td>
+                    <td><code>42:06:68:eb:96:2e</code></td>
+                    <td>None</td>
+                    <td>-54 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>iPhone</td>
+                    <td><code>9a:b1:1d:75:d0:5f</code></td>
+                    <td>None</td>
+                    <td>-54 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>Karim’s iPhone</td>
+                    <td><code>a6:f0:5b:ec:72:fd</code></td>
+                    <td>6</td>
+                    <td>-54 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>test</td>
+                    <td><code>1a:eb:b6:ec:e4:b5</code></td>
+                    <td>48</td>
+                    <td>-55 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>Orange_96EB</td>
+                    <td><code>42:06:68:eb:96:2a</code></td>
+                    <td>None</td>
+                    <td>-55 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>Galaxy S24 Ultra B767</td>
+                    <td><code>de:af:09:98:93:50</code></td>
+                    <td>1</td>
+                    <td>-56 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>Ahmed Access</td>
+                    <td><code>28:ee:52:79:52:ec</code></td>
+                    <td>1</td>
+                    <td>-58 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>WE_1729E0</td>
+                    <td><code>ec:3e:b3:17:29:e1</code></td>
+                    <td>1</td>
+                    <td>-58 dBm</td>
+                    <td>Open</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>                  </td>
+                    <td><code>16:43:a9:80:f9:d7</code></td>
+                    <td>None</td>
+                    <td>-58 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>IFC 2</td>
+                    <td><code>b8:3a:08:18:de:01</code></td>
+                    <td>13</td>
+                    <td>-58 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>Ti-Gaa</td>
+                    <td><code>56:88:10:e6:99:5d</code></td>
+                    <td>11</td>
+                    <td>-58 dBm</td>
+                    <td>Open</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>WE3A8120</td>
+                    <td><code>d8:29:18:3a:81:28</code></td>
+                    <td>6</td>
+                    <td>-60 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>Omar Samy (2)</td>
+                    <td><code>6a:af:d3:18:11:71</code></td>
+                    <td>6</td>
+                    <td>-60 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>Galaxy M33 5G1673</td>
+                    <td><code>b2:ee:c4:d3:16:56</code></td>
+                    <td>None</td>
+                    <td>-62 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td></td>
+                    <td><code>4a:ad:65:2d:4f:bb</code></td>
+                    <td>149</td>
+                    <td>-65 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>Caribou Coffee</td>
+                    <td><code>f0:a7:31:d2:99:f1</code></td>
+                    <td>36</td>
+                    <td>-66 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>      </td>
+                    <td><code>1e:8a:14:db:46:af</code></td>
+                    <td>6</td>
+                    <td>-66 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>test</td>
+                    <td><code>f6:a7:31:d2:99:f1</code></td>
+                    <td>36</td>
+                    <td>-67 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>DIRECT-09-HP Laser 137fnw</td>
+                    <td><code>32:13:8b:4e:73:09</code></td>
+                    <td>13</td>
+                    <td>-68 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>Orange-VIPERE</td>
+                    <td><code>28:77:77:e0:f2:90</code></td>
+                    <td>4</td>
+                    <td>-68 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>KAREEM</td>
+                    <td><code>46:85:00:16:8b:4f</code></td>
+                    <td>None</td>
+                    <td>-68 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>‏iPhone ‏Hanan</td>
+                    <td><code>c2:28:b3:41:b0:29</code></td>
+                    <td>6</td>
+                    <td>-68 dBm</td>
+                    <td>Open</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>IFC 2_5G</td>
+                    <td><code>b8:3a:08:18:de:05</code></td>
+                    <td>44</td>
+                    <td>-72 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td></td>
+                    <td><code>f8:b1:32:76:ae:fe</code></td>
+                    <td>5</td>
+                    <td>-72 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>Talia</td>
+                    <td><code>c0:fd:84:9d:64:cf</code></td>
+                    <td>8</td>
+                    <td>-72 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>KSOPMANAGER 0206</td>
+                    <td><code>e2:06:e6:3a:44:56</code></td>
+                    <td>None</td>
+                    <td>-72 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                <tr>
+                    <td>WE76AEEB</td>
+                    <td><code>f8:b1:32:76:ae:fc</code></td>
+                    <td>5</td>
+                    <td>-72 dBm</td>
+                    <td>Unknown</td>
+                    <td><span class="badge badge-unknown">Unknown</span></td>
+                </tr>
+            
+                </tbody>
+            </table>
+        
+            </div>
+            
+            <!-- Post-Authentication Analysis -->
+            
+            
+            <!-- Vulnerabilities -->
+            
+            
+            <!-- Recommendations -->
+            
+        </div>
+        
+        <div class="footer">
+            <p style="font-size: 1.2em; margin-bottom: 15px;"><strong>WiFi Security Analyzer v1.0</strong></p>
+            <p style="margin: 8px 0;"><strong>Development Team:</strong> Group D - CPS Security Research</p>
+            <p style="margin: 8px 0;"><strong>Purpose:</strong> Educational Network Security Assessment Tool</p>
+            <p style="margin: 8px 0;"><strong>Report Generated:</strong> December 08, 2025 at 21:11:11</p>
+            <hr style="margin: 20px auto; width: 50%; border: none; border-top: 2px solid #ddd;">
+            <p style="color: #c62828; font-weight: bold; margin-top: 15px;">
+                ⚠️ LEGAL DISCLAIMER
+            </p>
+            <p style="font-size: 0.9em; color: #666; max-width: 800px; margin: 10px auto; line-height: 1.6;">
+                This report is for authorized educational and security assessment purposes only. 
+                Unauthorized network scanning, penetration testing, or exploitation of discovered vulnerabilities 
+                may violate local, state, and federal laws. Users are responsible for ensuring compliance with all 
+                applicable laws and obtaining proper authorization before conducting security assessments.
+            </p>
+            <p style="font-size: 0.85em; color: #999; margin-top: 15px;">
+                © 2024 WiFi Security Analyzer Team. All rights reserved.
+            </p>
+        </div>
+    </div>
+</body>
+</html>
